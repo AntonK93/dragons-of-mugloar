@@ -1,5 +1,6 @@
 import Fastify, { LogController } from "fastify";
 import cors from "@fastify/cors";
+import { validatorCompiler } from "fastify-type-provider-zod";
 import { config } from "./config.js";
 import { errorHandler, notFoundHandler } from "./errors/errorHandler.js";
 import { schemaErrorFormatter } from "./errors/validationError.js";
@@ -18,6 +19,7 @@ const app = Fastify({
 const port = process.env.PORT || 3000;
 
 const start = async (): Promise<void> => {
+    app.setValidatorCompiler(validatorCompiler);
     app.register(cors, { origin: config.frontendOrigins });
     app.decorate("gameApi", createGameApi());
     app.decorate("autoPlayGamesStore", new AutoPlayGamesStore());

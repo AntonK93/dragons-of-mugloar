@@ -7,6 +7,14 @@ This application solves two challenges from [Dragons of Mugloar](https://dragons
 - **Visual Adventure**: provides a visual interface for playing the game and making the right choices.
 - **Scripting Adventure**: implements backend logic that plays the game automatically using its API.
 
+## Documentation
+
+- [Project structure](./docs/project-structure.md)
+- [API endpoints](./docs/api.md)
+- [Auto-play game strategy](./docs/auto-play-strategy.md)
+- [Statistics](./docs/statistics.md)
+- [Load testing](./docs/load-testing.md)
+
 ## Project goals
 
 - Create a web app based on the provided instructions.
@@ -42,7 +50,8 @@ This application solves two challenges from [Dragons of Mugloar](https://dragons
 ## Used Technologies
 
 - **Frontend:** React, Redux Toolkit, React Redux, React Toastify, TypeScript, CSS Modules, Vite.
-- **Backend:** Node.js, TypeScript, Fastify, @fastify/cors, Zod, Pino, p-queue.
+- **Backend:** Node.js, TypeScript, Fastify, @fastify/cors, Zod, fastify-type-provider-zod, Pino,
+  p-queue.
 - **Testing and tooling:** Node.js test runner, ESLint, Prettier, npm.
 
 ## Getting Started
@@ -83,80 +92,6 @@ npm test
 ```
 
 The frontend currently has no tests.
-
-## API
-
-The backend exposes these endpoints:
-
-| Method | Endpoint | Description |
-| --- | --- | --- |
-| POST | `/game/start` | Start a manual game. |
-| POST | `/game/:gameId/investigate/reputation` | Check reputation. |
-| GET | `/game/:gameId/messages` | List quests. |
-| POST | `/game/:gameId/solve/:adId` | Solve a quest. |
-| GET | `/game/:gameId/shop` | List shop items. |
-| GET | `/game/:gameId/shop/buy/:itemId` | Buy an item. |
-| POST | `/game/auto-play` | Start an automated game. |
-| GET | `/game/:gameId/auto-play` | Get the auto-play status, last update, and action log. |
-
-## Statistics
-
-Completed auto-play games are recorded in `game-statistics.json` in the repository root.
-The file is created when the first completed game is recorded and persists across backend
-restarts. It contains game counts and percentages by score range.
-
-## Auto-play game strategy
-
-On each cycle, auto-play uses the latest recorded game state:
-
-1. If the player has one life or less and at least 50 gold, it buys a healing potion and ends
-   the cycle.
-2. Otherwise, it buys the most expensive available non-potion item while reserving 50 gold
-   for a potion. If an item is bought, the cycle ends.
-3. If no item is bought, it retrieves the quests, decodes Base64 or ROT13 messages when needed,
-   and selects the quest with the highest known success probability. If probabilities are equal,
-   it prefers the quest that expires sooner. Unknown probabilities have lower priority than known
-   ones.
-4. If the selected quest contains `Steal` or `Infiltrate`, it checks reputation and refreshes the
-   quest list. The reputation check consumes a turn and is recorded in the action log. When state
-   reputation is negative, it prioritizes quests without those keywords.
-5. It solves the selected quest and records the result in the action log.
-
-If the shop or quest list is empty, the current cycle ends with an error and auto-play retries
-in a later cycle.
-
-When the game API returns HTTP 410, auto-play marks the game as over and records the last known
-score in the statistics.
-
-## Load Testing
-
-To start 15 games and run auto-play, build the backend and run:
-
-```sh
-cd backend
-npm run build
-npm run load-test -- --gameCount 15
-```
-
-`--gameCount` must be a positive safe integer. Game starts are initiated concurrently and their
-requests share the client's queue. If any start fails, the test waits for all attempts, logs the
-failures, and stops without playing the games.
-
-After all games start, each cycle attempts a turn for every active game in parallel and waits for
-all attempts before starting the next cycle. HTTP 410 marks a game as over and records its last
-known score in the repository-root `game-statistics.json` file; completed games are skipped in later
-cycles. Other turn errors are logged and the game remains active. The test stops when no games
-remain active, so persistent errors can prevent it from finishing.
-
-The client queues requests and allows up to `gameApi.maxConcurrentRequests` simultaneous fetches
-(currently 5), configured in [`backend/src/config.ts`](./backend/src/config.ts). A queue slot is
-released when `fetch` resolves, before the response body is necessarily read. The configured
-5-second request timeout starts when the fetch leaves the queue, not while it waits. There is no
-separate limit on request starts per second.
-
-The test and backend run in separate processes, so they have separate caches and queues. Avoid
-running them together: their combined requests can overload the API, and concurrent statistics
-writes can conflict.
 
 ## Limitations
 

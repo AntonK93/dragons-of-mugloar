@@ -9,7 +9,7 @@ import {
     startAutoPlay,
     getAutoPlayStatus,
 } from "./handlers.js";
-import { buyItemSchema, gameSchema, solveMessageSchema } from "../../schemas/fastify.js";
+import { buyItemSchema, gameSchema, solveMessageSchema } from "../../schemas/endpoints.js";
 
 export const gameRoutes = (fastify: FastifyInstance): void => {
     fastify.post("/game/start", startGame);
