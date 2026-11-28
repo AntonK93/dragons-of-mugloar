@@ -7,6 +7,16 @@ This application solves two challenges from [Dragons of Mugloar](https://dragons
 - **Visual Adventure**: provides a visual interface for playing the game and making the right choices.
 - **Scripting Adventure**: implements backend logic that plays the game automatically using its API.
 
+## Contents
+
+- [Documentation](#documentation)
+- [Project goals](#project-goals)
+- [Features](#features)
+- [Used Technologies](#used-technologies)
+- [Getting Started](#getting-started)
+- [Testing](#testing)
+- [Limitations](#limitations)
+
 ## Documentation
 
 - [Project structure](./docs/project-structure.md)
