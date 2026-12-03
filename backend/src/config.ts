@@ -7,7 +7,7 @@ export const config = {
         baseUrl: "https://dragonsofmugloar.com/api/v2/",
         timeout: 5000,
         maxConcurrentRequests: 3,
-        maxRequestsPerInterval: 60,
+        maxRequestsPerMinute: 180,
     },
 };
 

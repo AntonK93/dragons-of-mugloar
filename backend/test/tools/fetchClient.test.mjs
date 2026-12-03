@@ -196,17 +196,17 @@ test("FetchClientBuilder rejects invalid concurrency limits", () => {
     }
 });
 
-test("FetchClientBuilder rejects invalid max requests per interval limits", () => {
+test("FetchClientBuilder rejects invalid max requests per minute limits", () => {
     const builder = new FetchClientBuilder();
     for (const limit of [0, -1, 1.5, Infinity, Number.MAX_SAFE_INTEGER + 1]) {
-        assert.throws(() => builder.setMaxRequestsPerInterval(limit), {
+        assert.throws(() => builder.setMaxRequestsPerMinute(limit), {
             name: "RangeError",
-            message: "Maximum requests per interval must be a positive safe integer",
+            message: "Maximum requests per minute must be a positive safe integer",
         });
     }
 });
 
-test("FetchClientBuilder applies rate limiting with maxRequestsPerInterval", async (t) => {
+test("FetchClientBuilder applies rate limiting with maxRequestsPerMinute", async (t) => {
     t.mock.method(
         globalThis,
         "fetch",
@@ -217,7 +217,7 @@ test("FetchClientBuilder applies rate limiting with maxRequestsPerInterval", asy
     const client = new FetchClientBuilder()
         .setBaseUrl("https://example.test/api/")
         .setMaxConcurrentRequests(10)
-        .setMaxRequestsPerInterval(2)
+        .setMaxRequestsPerMinute(2)
         .createClient();
 
     const schema = z.object({ value: z.number() });

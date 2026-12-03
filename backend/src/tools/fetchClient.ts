@@ -21,14 +21,14 @@ class FetchClient {
         baseUrl: string | URL,
         errorConstructor: HttpErrorConstructor,
         maxConcurrentRequests: number,
-        maxRequestsPerInterval: number,
+        maxRequestsPerMinute: number,
     ) {
         this.timeout = timeout;
         this.base = new URL(baseUrl);
         this.errorConstructor = errorConstructor;
         this.requestQueue = new PQueue({
             concurrency: maxConcurrentRequests,
-            intervalCap: maxRequestsPerInterval,
+            intervalCap: maxRequestsPerMinute,
             interval: 60_000,
         });
     }
@@ -103,7 +103,7 @@ export class FetchClientBuilder {
     private base?: URL;
     private timeout = 5_000;
     private maxConcurrentRequests = 5;
-    private maxRequestsPerInterval = 60;
+    private maxRequestsPerMinute = 60;
     private errorConstructor: HttpErrorConstructor = InternalServerError;
 
     setTimeout(milliseconds: number): this {
@@ -124,11 +124,11 @@ export class FetchClientBuilder {
         return this;
     }
 
-    setMaxRequestsPerInterval(limit: number): this {
+    setMaxRequestsPerMinute(limit: number): this {
         if (!Number.isSafeInteger(limit) || limit <= 0) {
-            throw new RangeError("Maximum requests per interval must be a positive safe integer");
+            throw new RangeError("Maximum requests per minute must be a positive safe integer");
         }
-        this.maxRequestsPerInterval = limit;
+        this.maxRequestsPerMinute = limit;
         return this;
     }
 
@@ -143,7 +143,7 @@ export class FetchClientBuilder {
             this.base!.toString(),
             this.errorConstructor,
             this.maxConcurrentRequests,
-            this.maxRequestsPerInterval,
+            this.maxRequestsPerMinute,
         );
     }
 }

@@ -98,7 +98,7 @@ export const createGameApi = (): GameApi => {
         .setBaseUrl(config.gameApi.baseUrl)
         .setTimeout(config.gameApi.timeout)
         .setMaxConcurrentRequests(config.gameApi.maxConcurrentRequests)
-        .setMaxRequestsPerInterval(config.gameApi.maxRequestsPerInterval)
+        .setMaxRequestsPerMinute(config.gameApi.maxRequestsPerMinute)
         .setErrorConstructor(GameApiError)
         .createClient();
     return new GameApi(client);

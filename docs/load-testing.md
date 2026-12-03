@@ -20,7 +20,7 @@ remain active, so persistent errors can prevent it from finishing.
 
 The client queues requests and allows up to `gameApi.maxConcurrentRequests` simultaneous fetches
 (currently 3), configured in [`backend/src/config.ts`](../backend/src/config.ts). Additionally, the
-client enforces a rate limit of `gameApi.maxRequestsPerInterval` requests per minute (currently 60),
+client enforces a rate limit of `gameApi.maxRequestsPerMinute` requests per minute (currently 60),
 which is also configured in [`backend/src/config.ts`](../backend/src/config.ts). These two mechanisms
 work together: concurrency limits parallel connections, while the interval cap ensures sustainable
 request rates over time. A queue slot is
