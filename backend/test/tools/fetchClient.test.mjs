@@ -195,3 +195,45 @@ test("FetchClientBuilder rejects invalid concurrency limits", () => {
         });
     }
 });
+
+test("FetchClientBuilder rejects invalid max requests per interval limits", () => {
+    const builder = new FetchClientBuilder();
+    for (const limit of [0, -1, 1.5, Infinity, Number.MAX_SAFE_INTEGER + 1]) {
+        assert.throws(() => builder.setMaxRequestsPerInterval(limit), {
+            name: "RangeError",
+            message: "Maximum requests per interval must be a positive safe integer",
+        });
+    }
+});
+
+test("FetchClientBuilder applies rate limiting with maxRequestsPerInterval", async (t) => {
+    t.mock.method(
+        globalThis,
+        "fetch",
+        async () => new globalThis.Response(JSON.stringify({ value: 42 })),
+    );
+    t.mock.method(globalThis.AbortSignal, "timeout", () => new globalThis.AbortController().signal);
+
+    const client = new FetchClientBuilder()
+        .setBaseUrl("https://example.test/api/")
+        .setMaxConcurrentRequests(10)
+        .setMaxRequestsPerInterval(2)
+        .createClient();
+
+    const schema = z.object({ value: z.number() });
+    const startTime = Date.now();
+
+    const requests = [];
+    for (let i = 0; i < 4; i++) {
+        requests.push(client.get("items"));
+    }
+
+    const results = await Promise.all(requests);
+    const duration = Date.now() - startTime;
+
+    for (const result of results) {
+        assert.deepEqual(await result.parseJson(schema), { value: 42 });
+    }
+
+    assert.ok(duration >= 60000, `Rate limit should enforce interval, got ${duration}ms`);
+});

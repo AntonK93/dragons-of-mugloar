@@ -19,10 +19,13 @@ cycles. Other turn errors are logged and the game remains active. The test stops
 remain active, so persistent errors can prevent it from finishing.
 
 The client queues requests and allows up to `gameApi.maxConcurrentRequests` simultaneous fetches
-(currently 5), configured in [`backend/src/config.ts`](../backend/src/config.ts). A queue slot is
+(currently 3), configured in [`backend/src/config.ts`](../backend/src/config.ts). Additionally, the
+client enforces a rate limit of `gameApi.maxRequestsPerInterval` requests per minute (currently 60),
+which is also configured in [`backend/src/config.ts`](../backend/src/config.ts). These two mechanisms
+work together: concurrency limits parallel connections, while the interval cap ensures sustainable
+request rates over time. A queue slot is
 released when `fetch` resolves, before the response body is necessarily read. The configured
-5-second request timeout starts when the fetch leaves the queue, not while it waits. There is no
-separate limit on request starts per second.
+5-second request timeout starts when the fetch leaves the queue, not while it waits.
 
 The test and backend run in separate processes, so they have separate caches and queues. Avoid
 running them together: their combined requests can overload the API, and concurrent statistics
